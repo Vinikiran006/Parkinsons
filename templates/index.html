@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parkinson's Disease Prediction</title>
+    <!-- Modern Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="glass-container main-container">
+        <header>
+            <h1>Parkinson's Disease Detection</h1>
+            <p>Enter vocal frequency measurements to analyze the probability of Parkinson's disease using our SVM ML model.</p>
+        </header>
+
+        <div class="actions">
+            <button class="btn secondary" id="btn-load-healthy">Load Healthy Example</button>
+            <button class="btn secondary danger" id="btn-load-parkinsons">Load PD Example</button>
+            <button class="btn secondary" id="btn-clear">Clear Form</button>
+        </div>
+
+        <form id="prediction-form" data-features-count="{{ features|length }}">
+            <div class="grid-container">
+                {% for feature in features %}
+                <div class="input-group">
+                    <div class="label-wrapper">
+                        <label for="{{ loop.index0 }}">{{ feature.name }}</label>
+                        <div class="tooltip-container">
+                            <svg class="info-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="16" x2="12" y2="12"></line>
+                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                            </svg>
+                            <span class="tooltip-text">{{ feature.description }}</span>
+                        </div>
+                    </div>
+                    <input type="number" step="any" id="{{ loop.index0 }}" required placeholder="{{ feature.placeholder }}">
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="submit-container">
+                <button type="submit" class="btn primary" id="submit-btn">
+                    <span>Analyze Data</span>
+                    <div class="spinner hidden" id="spinner"></div>
+                </button>
+            </div>
+        </form>
+
+        <div id="result-container" class="result-container hidden glass-container">
+            <h2 id="result-title">Analysis Complete</h2>
+            <div class="result-badge" id="result-badge">
+                <!-- Result icon and text will be dynamically inserted here -->
+            </div>
+            <p id="result-confidence">Confidence: <span>0%</span></p>
+            <p class="disclaimer"><strong>Disclaimer:</strong> This is an academic predictive model. It does not replace professional medical diagnosis.</p>
+        </div>
+    </div>
+
+    <div class="glass-container info-container">
+            <h2>Model Analysis & Comparison</h2>
+            <p class="section-desc">In medical diagnostics such as Parkinson's disease detection, missing a positive case (False Negative) is much more dangerous than a false alarm (False Positive). Therefore, we optimize our model selection for <strong>Recall (Sensitivity)</strong>.</p>
+            
+            <div class="models-overview">
+                <div class="model-card">
+                    <h3>SVM (RBF Kernel) <span class="badge best">Preferred</span></h3>
+                    <p>Support Vector Machines with an RBF kernel handle non-linear, high-dimensional feature spaces exceptionally well. This typically results in the highest recall, making it the safest model for clinical use.</p>
+                </div>
+                <div class="model-card">
+                    <h3>Random Forest</h3>
+                    <p>An ensemble learning method that is great for identifying feature importance and handling complex datasets, but sometimes slightly less sensitive than SVM in detecting positive cases here.</p>
+                </div>
+                <div class="model-card">
+                    <h3>Gradient Boosting</h3>
+                    <p>Another powerful ensemble technique that builds trees sequentially to correct errors. While highly accurate, it can sometimes be more prone to overfitting depending on hyperparameters.</p>
+                </div>
+            </div>
+
+            <h3 class="visuals-title">Performance Visualizations</h3>
+            <div class="graphs-grid">
+                <div class="graph-card">
+                    <h4>Receiver Operating Characteristic (ROC)</h4>
+                    <img src="{{ url_for('static', filename='images/roc_curve.png') }}" alt="ROC Curve" loading="lazy">
+                </div>
+                <div class="graph-card">
+                    <h4>Confusion Matrices</h4>
+                    <img src="{{ url_for('static', filename='images/confusion_matrices.png') }}" alt="Confusion Matrices" loading="lazy">
+                </div>
+                <div class="graph-card">
+                    <h4>Feature Importance</h4>
+                    <img src="{{ url_for('static', filename='images/rf_feature_importance.png') }}" alt="Feature Importance" loading="lazy">
+                </div>
+                <div class="graph-card">
+                    <h4>Feature Correlation Heatmap</h4>
+                    <img src="{{ url_for('static', filename='images/correlation_heatmap.png') }}" alt="Correlation Heatmap" loading="lazy">
+                </div>
+            </div>
+        </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
